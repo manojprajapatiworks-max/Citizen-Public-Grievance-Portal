@@ -1,0 +1,91 @@
+{
+  "entities": {
+    "Department": {
+      "title": "Department",
+      "description": "Government departments managing complaints",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "email": { "type": "string" },
+        "slaHours": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "inactive"] }
+      },
+      "required": ["name", "email", "slaHours"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Grievance submitted by a citizen",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string" },
+        "citizenName": { "type": "string" },
+        "citizenMobile": { "type": "string" },
+        "citizenEmail": { "type": "string" },
+        "citizenAddress": { "type": "string" },
+        "citizenCity": { "type": "string" },
+        "citizenState": { "type": "string" },
+        "citizenZip": { "type": "string" },
+        "anonymous": { "type": "boolean" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "departmentId": { "type": "string" },
+        "category": { "type": "string" },
+        "subCategory": { "type": "string" },
+        "incidentDate": { "type": "string", "format": "date-time" },
+        "incidentLocation": { "type": "string" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "emergency"] },
+        "status": { "type": "string", "enum": ["submitted", "under_review", "assigned", "in_progress", "awaiting_info", "escalated", "resolved", "rejected", "closed"] },
+        "assignedTo": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "isEmergency": { "type": "boolean" }
+      },
+      "required": ["title", "description", "departmentId", "status", "ticketId"]
+    },
+    "ComplaintUpdate": {
+      "title": "Complaint Update",
+      "description": "Timeline entries for a complaint",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string" },
+        "status": { "type": "string" },
+        "notes": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updaterRole": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "attachments": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "User": {
+      "title": "User",
+      "description": "Internal staff or admin user",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["super_admin", "dept_admin", "staff"] },
+        "departmentId": { "type": "string" },
+        "displayName": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "departments": {
+      "schema": "Department",
+      "description": "Master list of departments"
+    },
+    "complaints": {
+      "schema": "Complaint",
+      "description": "Citizen grievances"
+    },
+    "complaints/{complaintId}/updates": {
+      "schema": "ComplaintUpdate",
+      "description": "Detailed history of complaint status changes"
+    },
+    "users": {
+      "schema": "User",
+      "description": "Internal users associated with their roles and departments"
+    }
+  }
+}

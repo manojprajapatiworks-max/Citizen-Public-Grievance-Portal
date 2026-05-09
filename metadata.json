@@ -1,0 +1,15 @@
+{
+  "name": "Citizen Public Grievance & Case Management Portal",
+  "description": "A centralized, multi-role platform for citizens to submit grievances and government departments to manage, track, and resolve cases with a public transparency dashboard.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "AI-powered categorization",
+    "Multilingual support",
+    "Role-based access control",
+    "Real-time tracking"
+  ]
+}

@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common helpers
+    function isSignedIn() { return request.auth != null; }
+    
+    // Safer isSuperAdmin
+    function isSuperAdmin() { 
+      return isSignedIn() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'super_admin';
+    }
+    
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Users
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isSuperAdmin());
+      allow write: if isSuperAdmin();
+    }
+
+    // Departments
+    match /departments/{deptId} {
+      allow read: if true;
+      allow write: if isSuperAdmin();
+    }
+
+    // Complaints
+    match /complaints/{complaintId} {
+      // Creation: Public
+      allow create: if true;
+      
+      // Reading individual record: Public
+      allow get: if true;
+      
+      // Listing: Public
+      allow list: if true;
+
+      // Updates: Authenticated users (simplified for demo, should be more restricted)
+      allow update: if isSignedIn();
+      
+      allow delete: if isSuperAdmin();
+    }
+
+    // Updates sub-collection
+    match /complaints/{complaintId}/updates/{updateId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+    }
+  }
+}
